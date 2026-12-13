@@ -419,6 +419,12 @@ void AHexManager::CreateHexGrid()
 			ABaseHex* hex = hexArray[x][y];
 			if (!hex) continue;
 			biomeMask->SetTileOwner(hex->GetActorLocation(), (uint8)hex->GetHexOwner());
+
+			// Alex Code - Fog: hidden tiles were built before the textures existed, so give them the data now
+			if (UMaterialInstanceDynamic* mid = Cast<UMaterialInstanceDynamic>(hex->hexMesh->GetMaterial(0)))
+			{
+				biomeMask->ApplyToMaterial(mid);
+			}
 		}
 	}
 
