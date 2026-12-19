@@ -39,7 +39,9 @@ void APlayerMovement::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	currLocation = GetActorLocation();
 	HexCast();
+
 	if (!rightClickHeld)
 	{
 		DragCamera();
@@ -48,6 +50,9 @@ void APlayerMovement::Tick(float DeltaTime)
 	{
 		RotateCamera(DeltaTime);
 	}
+
+	currLocation = GetActorLocation();
+	Pan();
 
 	if (controlState == Cinematic)
 		MoveToCinematicPos(DeltaTime);
@@ -183,9 +188,8 @@ void APlayerMovement::RotateCamera(const float& deltaTime)
 {
 	if (controlState != Free || !rightClickHeld) return;
 
-	FVector forwardVector = GetActorForwardVector();
 	float distance = FMath::Sqrt(FMath::Square(currZoom) + FMath::Square(currZoom));
-	FVector gimbalPoint = GetActorLocation() + forwardVector * distance;
+	FVector gimbalPoint = GetActorLocation() + GetActorForwardVector() * distance;
 	SetActorLocation(gimbalPoint);
 
 	FRotator currRotation = GetActorRotation();
@@ -202,31 +206,45 @@ void APlayerMovement::RotateCamera(const float& deltaTime)
 
 void APlayerMovement::PanRight(float axis)
 {
-	if (controlState != Free) return;
-
-	FVector currLocation = GetActorLocation();
-
-	currLocation += GetActorRightVector() * axis * cameraVel * FApp::GetDeltaTime();
-	currLocation.X = FMath::Clamp(currLocation.X, AHexManager::GetMapBounds().Min.X, AHexManager::GetMapBounds().Max.X);
-	currLocation.Y = FMath::Clamp(currLocation.Y, AHexManager::GetMapBounds().Min.Y, AHexManager::GetMapBounds().Max.Y);
-	SetActorLocation(currLocation);
-
-	//GEngine->AddOnScreenDebugMessage(-1, 0.01f, FColor::Green, FString::Printf(TEXT("Y pos = %f"), GetActorLocation().Y));
+	panVector.X = axis;
 }
 
 void APlayerMovement::PanUp(float axis)
 {
+	panVector.Y = axis;
+}
+
+void APlayerMovement::Pan()
+{
 	if (controlState != Free) return;
 
-	FVector currLocation = GetActorLocation();
+	FVector location = currLocation;
 
+	//Horizontal Screen Movement
+	location += GetActorRightVector() * panVector.X * cameraVel * FApp::GetDeltaTime();
+
+	//Vertical Screen Movement
 	FVector forwardVector = FVector::CrossProduct(GetActorRightVector(), FVector::UpVector);
-	currLocation += forwardVector * axis * cameraVel * FApp::GetDeltaTime();
-	currLocation.X = FMath::Clamp(currLocation.X, AHexManager::GetMapBounds().Min.X, AHexManager::GetMapBounds().Max.X);
-	currLocation.Y = FMath::Clamp(currLocation.Y, AHexManager::GetMapBounds().Min.Y, AHexManager::GetMapBounds().Max.Y);
+	location += forwardVector * panVector.Y * cameraVel * FApp::GetDeltaTime();
+
+	currLocation = ClampMovement(location);
 	SetActorLocation(currLocation);
 
 	//GEngine->AddOnScreenDebugMessage(-1, 0.01f, FColor::Green, FString::Printf(TEXT("X Pos = %f"), GetActorLocation().X));
+	//GEngine->AddOnScreenDebugMessage(-1, 0.01f, FColor::Green, FString::Printf(TEXT("Y pos = %f"), GetActorLocation().Y));
+}
+
+FVector APlayerMovement::ClampMovement(FVector location)
+{
+	float distance = FMath::Sqrt(FMath::Square(currZoom) + FMath::Square(currZoom));
+	FVector gimbalPoint = location + GetActorForwardVector() * distance;
+
+	gimbalPoint.X = FMath::Clamp(gimbalPoint.X, AHexManager::GetMapBounds().Min.X, AHexManager::GetMapBounds().Max.X);
+	gimbalPoint.Y = FMath::Clamp(gimbalPoint.Y, AHexManager::GetMapBounds().Min.Y, AHexManager::GetMapBounds().Max.Y);
+
+	FVector clampedLocation = gimbalPoint + GetActorForwardVector() * -distance;
+
+	return clampedLocation;
 }
 
 void APlayerMovement::ZoomIn(float axis)
@@ -235,24 +253,24 @@ void APlayerMovement::ZoomIn(float axis)
 
 	if (GetActorLocation().Z >= camMinZ && GetActorLocation().Z <= camMaxZ)
 	{
-		FVector currLocation = GetActorLocation();
-		currLocation += camera->GetForwardVector() * axis * cameraVel * FApp::GetDeltaTime();
+		FVector location = currLocation;
+		location += camera->GetForwardVector() * axis * cameraVel * FApp::GetDeltaTime();
 		
-		if (currLocation.Z > camMaxZ)
+		if (location.Z > camMaxZ)
 		{
-			currLocation.Z = camMaxZ;
+			location.Z = camMaxZ;
 		}
-		else if (currLocation.Z < camMinZ)
+		else if (location.Z < camMinZ)
 		{
-			currLocation.Z = camMinZ;
-		}
-
-		if (currLocation.Z < camMaxZ && currLocation.Z > camMinZ)
-		{
-			SetActorLocation(currLocation);
+			location.Z = camMinZ;
 		}
 
-		currZoom = currLocation.Z;
+		if (location.Z < camMaxZ && location.Z > camMinZ)
+		{
+			SetActorLocation(location);
+		}
+
+		currZoom = location.Z;
 		//GEngine->AddOnScreenDebugMessage(-1, 0.01f, FColor::Green, FString::Printf(TEXT("Z Pos = %f"), GetActorLocation().Z));
 	}
 }
@@ -270,7 +288,7 @@ void APlayerMovement::AdjustTimeScale(float axis)
 void APlayerMovement::HexCast()
 {
 	TArray<FHitResult> results;
-	FVector start = GetActorLocation();
+	FVector start = currLocation;
 	FVector end = start + camera->GetForwardVector() * 10000.f;
 
 	bool hit = GetWorld()->LineTraceMultiByChannel(results, start, end, ECC_Visibility);

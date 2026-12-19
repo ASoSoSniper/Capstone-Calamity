@@ -79,9 +79,9 @@ public:
 	void ZoomIn(float axis);
 	void PanRight(float axis);
 	void PanUp(float axis);
-
+	
 	UPROPERTY(EditAnywhere) float cameraVel = 750.0f;
-	UPROPERTY(EditAnywhere) float rotationSpeed = 500.0f;
+	UPROPERTY(EditAnywhere) float rotationSpeed = 250.0f;
 
 	float camMinZ = 100;
 	float camMaxZ = 600;
@@ -103,6 +103,11 @@ private:
 
 	ABaseHex* foundHex = nullptr;
 
+	FVector currLocation;
 	FVector2D previousMouseLocation;
 	FVector2D currentMouseLocation;
+	FVector2D panVector;
+
+	void Pan();
+	FVector ClampMovement(FVector location);
 };
