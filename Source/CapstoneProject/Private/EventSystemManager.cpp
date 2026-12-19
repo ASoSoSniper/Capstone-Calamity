@@ -12,7 +12,7 @@ const FString AEventSystemManager::eventSearchContext = TEXT("Empty Context");
 AEventSystemManager::AEventSystemManager()
 {
  	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
 }
 
 // Called when the game starts or when spawned
@@ -24,13 +24,11 @@ void AEventSystemManager::BeginPlay()
 	playerFaction = UnitActions::GetFaction(EFactions::Human);
 
 	ACapstoneProjectGameModeBase::onDateTick.AddDynamic(this, &AEventSystemManager::HandleDateTick);
-}
 
-// Called every frame
-void AEventSystemManager::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
+	for (const FScheduledEvent& event : scriptedEvents)
+	{
+		ScheduleEvent(FName(event.eventName), event.daysAhead, event.ticksAhead);
+	}
 }
 
 AEventSystemManager* AEventSystemManager::GetEventSystemManager()
@@ -38,16 +36,17 @@ AEventSystemManager* AEventSystemManager::GetEventSystemManager()
 	return eventManager;
 }
 
-void AEventSystemManager::TriggerEvent(FName eventKey)
+void AEventSystemManager::TriggerEvent(FName eventKey, ABaseHex* instigatorHex)
 {
 	FWorldEvent* event = GetEvent(eventKey);
 	if (!event) return;
 
-	if (eventManager->activeEvent) eventManager->queuedEvents.Enqueue(eventKey);
-	else 
+	if (eventManager->activeEvent) eventManager->queuedEvents.Enqueue({ eventKey, instigatorHex });
+	else
 	{
 		eventManager->activeEvent = event;
-		eventManager->onEventTriggered.Broadcast(*eventManager->activeEvent);
+		eventManager->activeEventInstigator = instigatorHex;
+		eventManager->onEventTriggered.Broadcast(*eventManager->activeEvent, instigatorHex);
 		ACapstoneProjectGameModeBase::SetDeltaTime(0.f);
 	}
 }
@@ -61,11 +60,11 @@ FWorldEvent* AEventSystemManager::GetEvent(FName eventKey)
 	return event;
 }
 
-void AEventSystemManager::ScheduleEvent(int daysAhead, FName eventKey)
+void AEventSystemManager::ScheduleEvent(FName eventKey, int daysAhead, int ticksAhead)
 {
-	long long int ticksAhead = daysAhead * 48;
+	long long int totalTicks = (daysAhead * 48) + ticksAhead;
 	long long int currentTicks = ACapstoneProjectGameModeBase::GetDateUpdates()->totalDateTicks;
-	eventManager->scheduledEvents.Add(currentTicks + ticksAhead, eventKey);
+	eventManager->scheduledEvents.Add(currentTicks + totalTicks, eventKey);
 }
 
 void AEventSystemManager::CompleteObjective(UObjective* objective)
@@ -93,14 +92,15 @@ void AEventSystemManager::CloseActiveEvent()
 {
 	onEventClosed.Broadcast();
 	activeEvent = nullptr;
+	activeEventInstigator = nullptr;
 	ACapstoneProjectGameModeBase::SetDeltaTime(ACapstoneProjectGameModeBase::prevTime);
 
 	if (!queuedEvents.IsEmpty())
 	{
-		FName eventKey;
-		queuedEvents.Dequeue(eventKey);
+		TPair<FName, ABaseHex*> event;
+		queuedEvents.Dequeue(event);
 
-		TriggerEvent(eventKey);
+		TriggerEvent(event.Key, event.Value);
 	}
 }
 
@@ -124,7 +124,7 @@ void AEventSystemManager::SelectOption(const FEventOption& option)
 	{
 		dockedObjectives.Add(objective);
 		objective->onObjectiveComplete.AddDynamic(this, &AEventSystemManager::CompleteObjective);
-		objective->SetupObjective(playerFaction);
+		objective->SetupObjective(playerFaction, activeEventInstigator);
 	}
 
 	CloseActiveEvent();

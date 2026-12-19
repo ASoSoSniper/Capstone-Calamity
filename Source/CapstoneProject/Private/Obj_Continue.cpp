@@ -4,9 +4,9 @@
 #include "Obj_Continue.h"
 #include "CapstoneProjectGameModeBase.h"
 
-void UObj_Continue::SetupObjective(UFaction* faction)
+void UObj_Continue::SetupObjective(UFaction* faction, ABaseHex* instigatorHex)
 {
-	Super::SetupObjective(faction);
+	Super::SetupObjective(faction, instigatorHex);
 
 	if (ticksToComplete <= 0)
 		CompleteObjective();

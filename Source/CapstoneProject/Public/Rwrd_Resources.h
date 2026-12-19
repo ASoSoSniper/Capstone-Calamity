@@ -16,7 +16,7 @@ class CAPSTONEPROJECT_API URwrd_Resources : public UReward
 	GENERATED_BODY()
 
 public:
-	virtual void ApplyReward(UFaction* faction) override;
+	virtual void ApplyReward(UFaction* faction, ABaseHex* instigatorHex = nullptr) override;
 	virtual FString GetRewardText() const override;
 	
 private:

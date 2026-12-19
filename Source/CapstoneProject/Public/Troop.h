@@ -6,6 +6,7 @@
 #include "MovementAI.h"
 #include "UAI_Controller.h"
 #include "HexNav.h"
+#include "Components/WorldPickupHolder.h"
 #include "Troop.generated.h"
 
 /**
@@ -15,7 +16,7 @@ class AMergedArmy;
 struct FUnitData;
 
 UCLASS()
-class CAPSTONEPROJECT_API ATroop : public AMovementAI, public IUAI_Controller
+class CAPSTONEPROJECT_API ATroop : public AMovementAI, public IUAI_Controller, public IWorldPickupHolder
 {
 	GENERATED_BODY()
 	

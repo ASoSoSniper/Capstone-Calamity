@@ -4,7 +4,7 @@
 #include "Rwrd_Resources.h"
 #include "Faction.h"
 
-void URwrd_Resources::ApplyReward(UFaction* faction)
+void URwrd_Resources::ApplyReward(UFaction* faction, ABaseHex* instigatorHex)
 {
 	faction->SetResources(resources);
 }

@@ -4,7 +4,7 @@
 #include "Rwrd_EventScheduled.h"
 #include "EventSystemManager.h"
 
-void URwrd_EventScheduled::ApplyReward(UFaction* faction)
+void URwrd_EventScheduled::ApplyReward(UFaction* faction, ABaseHex* instigatorHex)
 {
-	AEventSystemManager::ScheduleEvent(daysAhead, FName(eventKey));
+	AEventSystemManager::ScheduleEvent(FName(eventKey), daysAhead, ticksAhead);
 }

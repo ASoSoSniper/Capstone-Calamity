@@ -585,7 +585,11 @@ void ABaseHex::AddTroopToHex(AMovementAI* troop)
 
 	AddAllEffectsToUnit(troop->GetUnitData());
 
+	AddPickupsToTroops();
+
 	CheckForHostility(troop);
+
+	onTroopsAdded.Broadcast(this);
 }
 void ABaseHex::RemoveTroopFromHex(AMovementAI* troop)
 {
@@ -595,6 +599,8 @@ void ABaseHex::RemoveTroopFromHex(AMovementAI* troop)
 
 		RemoveAllEffectsFromUnit(troop->GetUnitData());
 	}
+
+	onTroopsRemoved.Broadcast(this);
 }
 
 bool ABaseHex::CanBuildOnHex(EBuildingSize buildingSize) const
@@ -1067,7 +1073,7 @@ FPointOfInterest* ABaseHex::GetPOI()
 
 	return pointOfInterest;
 }
-const TMap<EStratResources, int32>& ABaseHex::GetPOIRewards() const
+const TArray<UReward*> ABaseHex::GetPOIRewards() const
 {
 	return pointOfInterest->GetRewards();
 }
@@ -1110,5 +1116,35 @@ bool ABaseHex::HasPOIInvestigator() const
 bool ABaseHex::HasUnsearchedPOI() const
 {
 	return HasPOI() && !investigatorObject;
+}
+#pragma endregion
+
+#pragma region World Pickups
+bool ABaseHex::HasWorldPickups() const
+{
+	return !GetPickups().IsEmpty();
+}
+FString ABaseHex::DisplayWorldPickups() const
+{
+	return DisplayPickups();
+}
+void ABaseHex::AddPickupsToTroops()
+{
+	if (GetPickups().IsEmpty()) return;
+
+	for (AMovementAI* troop : troopsInHex)
+	{
+		if (troop->GetUnitData()->GetFaction() == EFactions::Human)
+		{
+			HandoffPickups(Cast<ATroop>(troop));
+			return;
+		}
+	}
+}
+void ABaseHex::TakePickups(const TArray<TSharedPtr<FWorldPickup>>& pickups)
+{
+	IWorldPickupHolder::TakePickups(pickups);
+
+	AddPickupsToTroops();
 }
 #pragma endregion

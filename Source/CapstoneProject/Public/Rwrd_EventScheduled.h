@@ -15,9 +15,10 @@ class CAPSTONEPROJECT_API URwrd_EventScheduled : public UReward
 	GENERATED_BODY()
 	
 public:
-	virtual void ApplyReward(UFaction* faction) override;
+	virtual void ApplyReward(UFaction* faction, ABaseHex* instigatorHex = nullptr) override;
 
 private:
 	UPROPERTY(EditAnywhere, Category = "Reward") int daysAhead = 1;
+	UPROPERTY(EditAnywhere, Category = "Reward") int ticksAhead = 0;
 	UPROPERTY(EditAnywhere, Category = "Reward") FString eventKey;
 };

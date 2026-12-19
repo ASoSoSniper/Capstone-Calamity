@@ -8,38 +8,26 @@ FString FPointOfInterest::GetPointTitle() const
 {
 	return pointTitle;
 }
-const TMap<EStratResources, int32>& FPointOfInterest::GetRewards() const
+const TArray<UReward*>& FPointOfInterest::GetRewards() const
 {
 	return rewards;
+}
+void FPointOfInterest::ApplyRewards(UFaction* faction, ABaseHex* instigatorHex)
+{
+	for (UReward* reward : rewards)
+	{
+		reward->ApplyReward(faction, instigatorHex);
+	}
 }
 FString FPointOfInterest::GetWorldDisplay() const
 {
 	FString message = pointTitle + FString::Printf(TEXT(" - <img id=\":time:\"/> %d day%s\n"), daysRemaining,
 		daysRemaining > 1 ? TEXT("s") : TEXT(""));
 
-	for (const TPair<EStratResources, int32>& r : rewards)
+	for (const UReward* reward : rewards)
 	{
-		FString resource = "";
-		switch (r.Key)
-		{
-		case EStratResources::Energy:
-			resource += TEXT(":energy:");
-			break;
-		case EStratResources::Production:
-			resource += TEXT(":prod:");
-			break;
-		case EStratResources::Food:
-			resource += TEXT(":food:");
-			break;
-		case EStratResources::Wealth:
-			resource += TEXT(":wealth:");
-			break;
-		case EStratResources::Population:
-			resource += TEXT(":pop:");
-			break;
-		}
-
-		message += FString::Printf(TEXT("<img id=\"%s\"/>%d "), *resource, r.Value);
+		if (!reward->HiddenReward())
+			message += reward->GetRewardText();
 	}
 
 	return message;

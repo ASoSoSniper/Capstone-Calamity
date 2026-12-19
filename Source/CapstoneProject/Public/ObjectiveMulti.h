@@ -16,7 +16,7 @@ class CAPSTONEPROJECT_API UObjectiveMulti : public UObjective
 	
 public:
 	virtual FString GetObjectiveDisplay() const override final;
-	virtual void SetupObjective(UFaction* faction) override final;
+	virtual void SetupObjective(UFaction* faction, ABaseHex* instigatorHex = nullptr) override final;
 protected:
 	virtual void CleanupObjective() override final;
 	void HandleOnCompleted(UObjective* subObjective);

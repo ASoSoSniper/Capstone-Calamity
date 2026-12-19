@@ -4,9 +4,9 @@
 #include "Rwrd_Event.h"
 #include "EventSystemManager.h"
 
-void URwrd_Event::ApplyReward(UFaction* faction)
+void URwrd_Event::ApplyReward(UFaction* faction, ABaseHex* instigatorHex)
 {
-	AEventSystemManager::TriggerEvent(FName(eventKey));
+	AEventSystemManager::TriggerEvent(FName(eventKey), instigatorHex);
 }
 
 FString URwrd_Event::GetRewardText() const

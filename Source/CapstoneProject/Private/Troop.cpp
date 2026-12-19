@@ -134,6 +134,8 @@ FTroopUIData ATroop::GetUIData()
 
 	data.progressToMove = GetTravelProgress();
 
+	data.worldPickup = DisplayPickups();
+
 	return data;
 }
 
@@ -234,12 +236,17 @@ bool ATroop::DestinationReached() const
 
 void ATroop::Destroyed()
 {
-	if (hexNav->GetCurrentHex())
+	if (ABaseHex* hex = hexNav->GetCurrentHex())
 	{
 		EFactions factionType = unitData->GetFaction();
 
 		faction->RemoveTroopFromFaction(this);
-		hexNav->GetCurrentHex()->troopsInHex.Remove(this);
+		hex->troopsInHex.Remove(this);
+
+		if (!GetPickups().IsEmpty())
+		{
+			HandoffPickups(hex);
+		}
 
 		if (selectedByPlayer)
 		{

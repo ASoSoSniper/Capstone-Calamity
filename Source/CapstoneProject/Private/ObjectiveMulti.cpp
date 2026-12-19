@@ -14,9 +14,9 @@ FString UObjectiveMulti::GetObjectiveDisplay() const
 	return display;
 }
 
-void UObjectiveMulti::SetupObjective(UFaction* faction)
+void UObjectiveMulti::SetupObjective(UFaction* faction, ABaseHex* instigatorHex)
 {
-	Super::SetupObjective(faction);
+	Super::SetupObjective(faction, instigatorHex);
 
 	for (int i = 0; i < subObjectives.Num(); i++)
 	{
@@ -57,6 +57,6 @@ void UObjectiveMulti::HandleOnCompleted(UObjective* subObjective)
 	else if (completeInOrder)
 	{
 		index = FMath::Min(index + 1, subObjectives.Num() - 1);
-		subObjectives[index]->SetupObjective(factionObject);
+		subObjectives[index]->SetupObjective(factionObject, instigator);
 	}
 }

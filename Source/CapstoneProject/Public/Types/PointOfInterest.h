@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "StratResources.h"
+#include "Reward.h"
 #include "PointOfInterest.generated.h"
 
 USTRUCT(BlueprintType)
@@ -13,7 +14,7 @@ struct FPointOfInterest
 
 private:
 	UPROPERTY(EditAnywhere) FString pointTitle = TEXT("Hidden Cache");
-	UPROPERTY(EditAnywhere) TMap<EStratResources, int32> rewards;
+	UPROPERTY(EditAnywhere) TArray<UReward*> rewards;
 	UPROPERTY(EditAnywhere) int32 daysToComplete = 1;
 	int32 daysRemaining = 0;
 	int32 hoursRemaining = 0;
@@ -27,12 +28,14 @@ public:
 		daysToComplete = setPOI.daysToComplete;
 		daysRemaining = setPOI.daysToComplete;
 	}
-	FPointOfInterest(TMap<EStratResources, int32> setRewards, FString setTitle = TEXT("Hidden Cache"), int32 setDays = 1) :
+	FPointOfInterest(TArray<UReward*> setRewards, FString setTitle = TEXT("Hidden Cache"), int32 setDays = 1) :
 		pointTitle(setTitle), rewards(setRewards), daysToComplete(setDays), daysRemaining(setDays) {
 	}
 
 	FString GetPointTitle() const;
-	const TMap<EStratResources, int32>& GetRewards() const;
+	
+	const TArray<UReward*>& GetRewards() const;
+	void ApplyRewards(UFaction* faction, ABaseHex* instigatorHex);
 	FString GetWorldDisplay() const;
 	int32 GetDaysToComplete() const;
 	bool Work();

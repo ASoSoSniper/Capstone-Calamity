@@ -13,6 +13,8 @@
 #include "Types/HexInfo.h"
 #include "Types/StatusEffect.h"
 #include "Types/PointOfInterest.h"
+#include "Types/WorldPickup.h"
+#include "Components/WorldPickupHolder.h"
 #include "BaseHex.generated.h"
 
 class AMergedArmy;
@@ -64,7 +66,7 @@ enum class EHexSearchRules : uint8
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHexPropertyChanged, ABaseHex*, hex);
 
 UCLASS()
-class CAPSTONEPROJECT_API ABaseHex : public AActor
+class CAPSTONEPROJECT_API ABaseHex : public AActor, public IWorldPickupHolder
 {
 	GENERATED_BODY()
 	
@@ -78,6 +80,8 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "Events") FOnHexPropertyChanged onBuildingSet;
 	UPROPERTY(BlueprintAssignable, Category = "Events") FOnHexPropertyChanged onWorkersSet;
+	UPROPERTY(BlueprintAssignable, Category = "Events") FOnHexPropertyChanged onTroopsAdded;
+	UPROPERTY(BlueprintAssignable, Category = "Events") FOnHexPropertyChanged onTroopsRemoved;
 
 protected:
 	virtual void BeginPlay() override;
@@ -252,7 +256,7 @@ private:
 public:
 	UFUNCTION(BlueprintCallable, BlueprintPure) bool HasPOI() const;
 	FPointOfInterest* GetPOI();
-	UFUNCTION(BlueprintCallable, BlueprintPure) const TMap<EStratResources, int32>& GetPOIRewards() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure) const TArray<UReward*> GetPOIRewards() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure) int32 GetPOIDaysToComplete() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure) FString GetPOIWorldDisplay() const;
 
@@ -267,5 +271,14 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Point of Interest") TSubclassOf<AInvestigator> investigatorPrefab;
 	FPointOfInterest* pointOfInterest;
 	AInvestigator* investigatorObject;
+#pragma endregion
+
+#pragma region World Pickups
+public:
+	UFUNCTION(BlueprintCallable, BlueprintPure) bool HasWorldPickups() const;
+	UFUNCTION(BlueprintCallable, BlueprintPure) FString DisplayWorldPickups() const;
+	virtual void TakePickups(const TArray<TSharedPtr<FWorldPickup>>& pickups) override;
+private:
+	UFUNCTION() void AddPickupsToTroops();
 #pragma endregion
 };

@@ -30,26 +30,35 @@ struct FWorldEvent : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) TArray<FEventOption> options;
 };
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEventTriggered, const FWorldEvent&, event);
+USTRUCT(BlueprintType)
+struct FScheduledEvent
+{
+	GENERATED_USTRUCT_BODY();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString eventName;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int daysAhead = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int ticksAhead = 0;
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEventTriggered, const FWorldEvent&, event, ABaseHex*, instigatorHex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnEventClosed);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnObjectiveTriggered, UObjective*, objective);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnObjectiveClosed);
 
 struct FDateTickUpdate;
 
-UCLASS()
+UCLASS(HideCategories = (Rendering, Replication, Input, Actor, LOD, HLOD, Collision, Physics, Cooking, Events, WorldPartition, Events, DataLayers, Tags, ComponentReplication, Activation, Variable, AssetUserData))
 class CAPSTONEPROJECT_API AEventSystemManager : public AActor
 {
 	GENERATED_BODY()
 	
 public:	
 	AEventSystemManager();
-	virtual void Tick(float DeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure) static AEventSystemManager* GetEventSystemManager();
-	UFUNCTION(BlueprintCallable) static void TriggerEvent(FName eventKey);
+	UFUNCTION(BlueprintCallable) static void TriggerEvent(FName eventKey, ABaseHex* instigatorHex = nullptr);
 	static FWorldEvent* GetEvent(FName eventKey);
-	UFUNCTION(BlueprintCallable) static void ScheduleEvent(int daysAhead, FName eventKey);
+	UFUNCTION(BlueprintCallable) static void ScheduleEvent(FName eventKey, int daysAhead, int ticksAhead);
 
 	UFUNCTION(BlueprintCallable) void CloseActiveEvent();
 	UFUNCTION(BlueprintCallable) void CloseActiveObjective();
@@ -71,14 +80,15 @@ private:
 
 	UFaction* playerFaction = nullptr;
 	FWorldEvent* activeEvent = nullptr;
+	ABaseHex* activeEventInstigator = nullptr;
 	TMap<long long int, FName> scheduledEvents;
-	TQueue<FName> queuedEvents;
+	TQueue<TPair<FName, ABaseHex*>> queuedEvents;
 
 	UObjective* activeObjective;
 	TSet<UObjective*> dockedObjectives;
 	TQueue<UObjective*> queuedObjectives;
 	
-
-	UPROPERTY(EditAnywhere, Category = "Events") UDataTable* eventTable;
+	UPROPERTY(EditAnywhere, Category = "Event Systems") UDataTable* eventTable;
+	UPROPERTY(EditAnywhere, Category = "Event Systems") TArray<FScheduledEvent> scriptedEvents;
 	static const FString eventSearchContext;
 };

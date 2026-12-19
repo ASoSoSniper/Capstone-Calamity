@@ -18,6 +18,8 @@ struct FTroopUIData
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText troopName;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) UTexture2D* icon;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString worldPickup;
 };
 
 USTRUCT(BlueprintType, Blueprintable)

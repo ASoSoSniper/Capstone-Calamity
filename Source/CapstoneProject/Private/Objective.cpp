@@ -26,9 +26,10 @@ FString UObjective::GetObjectiveDisplay() const
 	return GetObjectiveDescription() + TEXT(": 0 / 1");
 }
 
-void UObjective::SetupObjective(UFaction* faction)
+void UObjective::SetupObjective(UFaction* faction, ABaseHex* instigatorHex)
 {
 	factionObject = faction;
+	instigator = instigatorHex;
 	//faction->onTroopBuilt.AddDynamic(this, UObjective::HandleUpdate);
 }
 
@@ -58,4 +59,5 @@ void UObjective::CleanupObjective()
 {
 	onObjectiveComplete.Clear();
 	factionObject = nullptr;
+	instigator = nullptr;
 }

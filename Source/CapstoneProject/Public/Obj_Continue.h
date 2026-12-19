@@ -14,7 +14,7 @@ class CAPSTONEPROJECT_API UObj_Continue : public UObjective
 	GENERATED_BODY()
 	
 public:
-	virtual void SetupObjective(UFaction* faction) override;
+	virtual void SetupObjective(UFaction* faction, ABaseHex* instigatorHex = nullptr) override;
 
 protected:
 	virtual void CleanupObjective() override;

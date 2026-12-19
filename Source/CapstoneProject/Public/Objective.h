@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "BaseHex.h"
 #include "Objective.generated.h"
 
 class UFaction;
@@ -22,7 +23,7 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure) const TArray<UReward*>& GetRewards() const;
 	UFUNCTION(BlueprintCallable, BlueprintPure) virtual FString GetObjectiveDisplay() const;
 
-	virtual void SetupObjective(UFaction* faction);
+	virtual void SetupObjective(UFaction* faction, ABaseHex* instigatorHex = nullptr);
 
 	FOnObjectiveComplete onObjectiveComplete;
 	
@@ -33,6 +34,7 @@ protected:
 	//int settlersBuilt = 0;
 
 	UFaction* factionObject;
+	ABaseHex* instigator;
 private:
 	UPROPERTY(EditAnywhere, Category = "Display") FString title;
 	UPROPERTY(EditAnywhere, Category = "Display", meta = (MultiLine = "true")) FString description;

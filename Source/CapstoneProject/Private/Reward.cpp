@@ -4,7 +4,7 @@
 #include "Reward.h"
 #include "Faction.h"
 
-void UReward::ApplyReward(UFaction* faction)
+void UReward::ApplyReward(UFaction* faction, ABaseHex* instigatorHex)
 {
 }
 

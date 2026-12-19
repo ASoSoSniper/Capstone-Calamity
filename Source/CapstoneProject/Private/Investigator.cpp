@@ -81,10 +81,7 @@ void AInvestigator::ClaimRewards()
 {
 	if (UFaction* f = UnitActions::GetFaction(unit->GetFaction()))
 	{
-		for (const TPair<EStratResources, int> r : pointOfInterest->GetRewards())
-		{
-			f->CollectResource(r.Key, r.Value);
-		}
+		pointOfInterest->ApplyRewards(f, hexNav->GetCurrentHex());
 	}
 	EndInvestigation();
 }
